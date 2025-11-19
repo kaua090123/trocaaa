@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Toca do Tesouro — Acesso Secreto</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Importa as fontes com tema antigo */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=IM+Fell+English+SC&display=swap');
+
+        :root {
+            --cor-fundo-geral: #0a0a0a;
+            --cor-fundo-pergaminho: #1e1e1e;
+            --cor-primaria: #FFD700;
+            --cor-secundaria: #B8860B;
+            --cor-texto-claro: #F0E68C;
+            --fonte-titulo: 'IM Fell English SC', serif;
+            --fonte-texto: 'Cinzel', serif;
+        }
+
+        body {
+            font-family: var(--fonte-texto);
+            background-color: var(--cor-fundo-geral);
+            color: var(--cor-texto-claro);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="5" cy="5" r="1" fill="%231a1a1a" opacity="0.5"/><circle cx="25" cy="25" r="1" fill="%231a1a1a" opacity="0.5"/></svg>');
+        }
+
+        .container-pergaminho {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px 40px;
+            background-color: var(--cor-fundo-pergaminho); 
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5), inset 0 0 10px rgba(0, 0, 0, 0.9);
+            position: relative;
+            border: 8px double var(--cor-primaria);
+            border-radius: 5px;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 2px solid var(--cor-secundaria);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+        }
+        
+        .titulo-container { flex-grow: 1; }
+        
+        /* Oculta Navegação e Barra de Pesquisa antes do login */
+        nav, .search-container {
+            display: none;
+        }
+
+        .logomarca-espaco {
+            width: 150px; 
+            height: 50px; 
+            border: 2px dashed var(--cor-secundaria); 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+            color: var(--cor-secundaria);
+            text-transform: uppercase;
+        }
+        
+        .header h1 {
+            font-family: var(--fonte-titulo);
+            font-size: 3.5em; 
+            color: var(--cor-primaria);
+            letter-spacing: 5px; 
+            text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        /* --- CONTROLE DE EXIBIÇÃO DE SEÇÕES --- */
+        .main > section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .main > section.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        #acesso-aventureiro.active {
+            display: block;
+        }
+        
+        /* --- ESTILOS DE COMPONENTES --- */
+
+        .main h2 {
+            font-family: var(--fonte-titulo);
+            color: var(--cor-primaria);
+            border-bottom: 3px solid var(--cor-secundaria);
+            padding-bottom: 8px;
+            margin-top: 40px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Botões e Inputs */
+        .btn-troca, .btn-submit, .btn-secundario {
+            display: inline-block;
+            background-color: var(--cor-primaria);
+            color: var(--cor-fundo-geral);
+            padding: 10px 20px;
+            text-decoration: none;
+            margin-top: 15px;
+            border: none;
+            font-family: var(--fonte-texto);
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .btn-troca:hover, .btn-submit:hover {
+            background-color: var(--cor-secundaria);
+            color: var(--cor-texto-claro);
+        }
+        
+        .btn-secundario {
+            background-color: transparent;
+            border: 1px solid var(--cor-primaria);
+            color: var(--cor-primaria);
+        }
+        
+        .btn-secundario:hover {
+            background-color: var(--cor-secundaria);
+            color: var(--cor-fundo-geral);
+        }
+        
+        /* Estilos de Formulário */
+        .form-troca {
+            background-color: #282828;
+            padding: 30px;
+            border: 1px solid var(--cor-secundaria);
+            border-radius: 5px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--cor-primaria);
+            font-weight: bold;
+        }
+        
+        .form-troca input[type="text"],
+        .form-troca input[type="email"],
+        .form-troca input[type="password"],
+        .form-troca textarea,
+        .form-troca input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--cor-secundaria);
+            background-color: #111111;
+            color: var(--cor-texto-claro);
+            font-family: var(--fonte-texto);
+            box-sizing: border-box; 
+        }
+
+        /* Estilos dos Cards */
+        .grid-trocas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .item-card {
+            background-color: #222;
+            padding: 20px;
+            border: 1px solid var(--cor-secundaria);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s, opacity 0.5s;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .item-card img {
+            width: 100%;
+            height: 180px; 
+            object-fit: cover; 
+            margin-bottom: 15px;
+            border: 1px solid var(--cor-secundaria);
+        }
+        
+        /* Estilos do Painel/Inventário */
+        .panel-info {
+            background-color: #282828;
+            padding: 20px;
+            border: 1px solid var(--cor-primaria);
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        /* Estilo da Proposta Recebida */
+        .proposal-card {
+            background-color: #333;
+            border-left: 5px solid var(--cor-secundaria);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .proposal-card strong {
+            color: var(--cor-primaria);
+        }
+
+        /* Rodapé e Icones */
+        .footer {
+            display: none; 
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8em;
+            color: var(--cor-secundaria);
+            margin-top: 40px;
+            border-top: 2px solid var(--cor-secundaria);
+            padding: 20px 40px;
+        }
+
+        .compass::before { content: "🧭 "; }
+        .scroll::before { content: "📜 "; }
+        .bag::before { content: "🎒 "; }
+        .treasure::before { content: "💰 "; }
+        .quill::before { content: "🖋️ "; } 
+        .key::before { content: "🔑 "; } 
+        .user::before { content: "👤 "; } 
+    </style>
+</head>
+<body onload="showScreen('acesso-aventureiro')">
+
+    <div class="container-pergaminho">
+        
+        <header class="header">
+            <div class="!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Toca do Tesouro — Acesso Secreto</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Importa as fontes com tema antigo */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=IM+Fell+English+SC&display=swap');
+
+        :root {
+            --cor-fundo-geral: #0a0a0a;
+            --cor-fundo-pergaminho: #1e1e1e;
+            --cor-primaria: #FFD700;
+            --cor-secundaria: #B8860B;
+            --cor-texto-claro: #F0E68C;
+            --fonte-titulo: 'IM Fell English SC', serif;
+            --fonte-texto: 'Cinzel', serif;
+        }
+
+        body {
+            font-family: var(--fonte-texto);
+            background-color: var(--cor-fundo-geral);
+            color: var(--cor-texto-claro);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="5" cy="5" r="1" fill="%231a1a1a" opacity="0.5"/><circle cx="25" cy="25" r="1" fill="%231a1a1a" opacity="0.5"/></svg>');
+        }
+
+        .container-pergaminho {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px 40px;
+            background-color: var(--cor-fundo-pergaminho); 
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5), inset 0 0 10px rgba(0, 0, 0, 0.9);
+            position: relative;
+            border: 8px double var(--cor-primaria);
+            border-radius: 5px;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 2px solid var(--cor-secundaria);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+        }
+        
+        .titulo-container { flex-grow: 1; }
+        
+        /* Oculta Navegação e Barra de Pesquisa antes do login */
+        nav, .search-container {
+            display: none;
+        }
+
+        .logomarca-espaco {
+            width: 150px; 
+            height: 50px; 
+            border: 2px dashed var(--cor-secundaria); 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+            color: var(--cor-secundaria);
+            text-transform: uppercase;
+        }
+        
+        .header h1 {
+            font-family: var(--fonte-titulo);
+            font-size: 3.5em; 
+            color: var(--cor-primaria);
+            letter-spacing: 5px; 
+            text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        /* --- CONTROLE DE EXIBIÇÃO DE SEÇÕES --- */
+        .main > section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .main > section.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        #acesso-aventureiro.active {
+            display: block;
+        }
+        
+        /* --- ESTILOS DE COMPONENTES --- */
+
+        .main h2 {
+            font-family: var(--fonte-titulo);
+            color: var(--cor-primaria);
+            border-bottom: 3px solid var(--cor-secundaria);
+            padding-bottom: 8px;
+            margin-top: 40px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Botões e Inputs */
+        .btn-troca, .btn-submit, .btn-secundario {
+            display: inline-block;
+            background-color: var(--cor-primaria);
+            color: var(--cor-fundo-geral);
+            padding: 10px 20px;
+            text-decoration: none;
+            margin-top: 15px;
+            border: none;
+            font-family: var(--fonte-texto);
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .btn-troca:hover, .btn-submit:hover {
+            background-color: var(--cor-secundaria);
+            color: var(--cor-texto-claro);
+        }
+        
+        .btn-secundario {
+            background-color: transparent;
+            border: 1px solid var(--cor-primaria);
+            color: var(--cor-primaria);
+        }
+        
+        .btn-secundario:hover {
+            background-color: var(--cor-secundaria);
+            color: var(--cor-fundo-geral);
+        }
+        
+        /* Estilos de Formulário */
+        .form-troca {
+            background-color: #282828;
+            padding: 30px;
+            border: 1px solid var(--cor-secundaria);
+            border-radius: 5px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--cor-primaria);
+            font-weight: bold;
+        }
+        
+        .form-troca input[type="text"],
+        .form-troca input[type="email"],
+        .form-troca input[type="password"],
+        .form-troca textarea,
+        .form-troca input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--cor-secundaria);
+            background-color: #111111;
+            color: var(--cor-texto-claro);
+            font-family: var(--fonte-texto);
+            box-sizing: border-box; 
+        }
+
+        /* Estilos dos Cards */
+        .grid-trocas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .item-card {
+            background-color: #222;
+            padding: 20px;
+            border: 1px solid var(--cor-secundaria);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s, opacity 0.5s;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .item-card img {
+            width: 100%;
+            height: 180px; 
+            object-fit: cover; 
+            margin-bottom: 15px;
+            border: 1px solid var(--cor-secundaria);
+        }
+        
+        /* Estilos do Painel/Inventário */
+        .panel-info {
+            background-color: #282828;
+            padding: 20px;
+            border: 1px solid var(--cor-primaria);
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        /* Estilo da Proposta Recebida */
+        .proposal-card {
+            background-color: #333;
+            border-left: 5px solid var(--cor-secundaria);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .proposal-card strong {
+            color: var(--cor-primaria);
+        }
+
+        /* Rodapé e Icones */
+        .footer {
+            display: none; 
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8em;
+            color: var(--cor-secundaria);
+            margin-top: 40px;
+            border-top: 2px solid var(--cor-secundaria);
+            padding: 20px 40px;
+        }
+
+        .compass::before { content: "🧭 "; }
+        .scroll::before { content: "📜 "; }
+        .bag::before { content: "🎒 "; }
+        .treasure::before { content: "💰 "; }
+        .quill::before { content: "🖋️ "; } 
+        .key::before { content: "🔑 "; } 
+        .user::before { content: "👤 "; } 
+    </style>
+</head>
+<body onload="showScreen('acesso-aventureiro')">
+
+    <div class="container-pergaminho">
+        
+        <header class="header">
+            <div class="logomarca-espaco">
+                LOGO AQUI
+            </div>
+
+            <div class="titulo-container">
+                <h1>A Toca do Tesouro</h1>
+                <p>🗺️ O Mapa Secreto das Trocas Colecionáveis 📜</p>
+            </div>
+            
+            <div class="logomarca-espaco" style="border: none;">
+                <span style="font-size: 3em; line-height: 0.5; color: var(--cor-primaria);">⚓</span>
+            </div>
+        </header>
+
+        <nav id="main-nav">
+            <a href="#" onclick="showScreen('trocas-recentes')" class="compass">Tesouros Recentes</a>
+            <a href="#" onclick="showScreen('postar-tesouro')" class="quill">Postar Meu Tesouro</a>
+            <a href="#" onclick="showScreen('minhas-propostas')" class="bag">Minhas Propostas</a>
+            <a href="#" onclick="showScreen('acesso-aventureiro')" class="key">Sair</a>
+        </nav>
+
+        <main class="main">
+            
+            <section id="acesso-aventureiro" class="active">
+                <h2><span class="key"></span> Acesso do Aventureiro (Login ou Registro)</h2>
+                <p style="text-align: center;">Entre com suas credenciais para desbloquear o Mapa Secreto da Toca do Tesouro!</p>
+
+                <form class="form-troca" onsubmit="event.preventDefault(); showScreen('trocas-recentes');"> <h3>Mapa de Acesso Rápido</h3>
+                    <div class="form-group">
+                        <label for="email-login">Email / Nome de Aventureiro:</label>
+                        <input type="email" id="email-login" name="email_login" placeholder="seu-email@tesouro.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="senha-login">Senha Secreta:</label>
+                        <input type="password" id="senha-login" name="senha_login" placeholder="********" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">Entrar na Toca e Ver o Mapa</button>
+                    <a href="#" onclick="showScreen('registro-aventureiro')" class="btn-secundario" style="margin-left: 10px;">Registrar Novo Aventureiro</a>
+                </form>
+            </section>
+            
+            <section id="registro-aventureiro">
+                <h2><span class="key"></span> Registrar Novo Aventureiro</h2>
+                <p style="text-align: center;">Preencha o pergaminho para criar sua identidade de explorador.</p>
+
+                <form class="form-troca" onsubmit="event.preventDefault(); showScreen('trocas-recentes');">
+                    <div class="form-group">
+                        <label for="nome-registro">Nome de Aventureiro:</label>
+                        <input type="text" id="nome-registro" name="nome_registro" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email-registro">Email (Seu Código Secreto):</label>
+                        <input type="email" id="email-registro" name="email_registro" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senha-registro">Criar Senha Secreta:</label>
+                        <input type="password" id="senha-registro" name="senha_registro" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Criar Conta e Explorar</button>
+                    <a href="#" onclick="showScreen('acesso-aventureiro')" class="btn-secundario" style="margin-left: 10px;">Já sou Aventureiro</a>
+                </form>
+            </section>
+
+            <div class="search-container" id="search-bar">
+                <input type="text" id="search-input" onkeyup="filterItems()" placeholder="Procure Tesouros no Mapa (Ex: Pokémon, Revista 94, Star Wars...)">
+            </div>
+
+            <section id="trocas-recentes">
+                <h2><span class="compass"></span> Encontros de Aventureiros (Tesouros Recentes)</h2>
+                <p>Os últimos itens descobertos e postados para troca pelos nossos exploradores.</p>
+
+                <div class="grid-trocas" id="items-grid">
+                    <div class="item-card" data-keywords="carta pokemon charizard holografica base set 1999 card raro">
+                        <img src="charizard.png" alt="Carta Charizard Holográfica">
+                        <h3>Carta Charizard Holográfica</h3>
+                        <p class="description">Coleção: Base Set (1999). Carta em excelente estado (Near Mint).</p>
+                        <p class="wanted">Busca por: Revista em Quadrinhos Antiga (DC/Marvel).</p>
+                        <a href="#" onclick="proposeTrade('Charizard Holográfica')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="revista super interessante edicao 1 1987 antiga ciencia">
+                        <img src="revint.png" alt="Revista Antiga">
+                        <h3>Revista 'Super Interessante' (Ed. 1)</h3>
+                        <p class="description">Coleção: 1987. A primeira edição, ótimo estado de conservação. Item de acervo.</p>
+                        <p class="wanted">Busca por: Jogo de Tabuleiro Clássico ou Pôster de Filme.</p>
+                        <a href="#" onclick="proposeTrade('Revista Super Interessante (Ed. 1)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                    
+                    <div class="item-card" data-keywords="album figurinhas copa 94 panini incompleto futebol brasil">
+                        <img src="copa.png" alt="Álbum de Figurinhas">
+                        <h3>Álbum Copa 94 (Incompleto)</h3>
+                        <p class="description">Coleção: Panini. Faltam 12 figurinhas para completar. Ótimo para colecionadores.</p>
+                        <p class="wanted">Busca por: Qualquer item da linha Star Wars ou moedas antigas.</p>
+                        <a href="#" onclick="proposeTrade('Álbum Copa 94 (Incompleto)')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="cartas pokemon pikachu primeira edicao foil rara amarela">
+                        <img src="pikachu.png" alt="Carta Pikachu Rara">
+                        <h3>Pikachu 1ª Edição Foil</h3>
+                        <p class="description">Carta rara do Pikachu. Estado NM. Ideal para fechar sua coleção base.</p>
+                        <p class="wanted">Busca por: Moedas antigas, selos ou Mangás (Death Note).</p>
+                        <a href="#" onclick="proposeTrade('Pikachu 1ª Edição Foil')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="quadrinhos marvel homem aranha teia de aranha anos 80">
+                        <img src="homem.png" alt="Quadrinho Homem-Aranha">
+                        <h3>Quadrinho Homem-Aranha (Nº 1)</h3>
+                        <p class="description">Série Teia de Aranha, edição de 1989. Capa com leve desgaste de tempo.</p>
+                        <p class="wanted">Busca por: Cartas Magic the Gathering ou bonecos de ação G.I. Joe.</p>
+                        <a href="#" onclick="proposeTrade('Quadrinho Homem-Aranha (Nº 1)')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="jogo nintendo 64 n64 mario kart cartucho retro">
+                        <img src="mario.png" alt="Jogo Mario Kart 64">
+                        <h3>Mario Kart 64 (Cartucho Original)</h3>
+                        <p class="description">Cartucho em perfeito estado, funcionando. Sem caixa ou manual.</p>
+                        <p class="wanted">Busca por: Jogos de Super Nintendo (SNES) ou Livros de Tolkien.</p>
+                        <a href="#" onclick="proposeTrade('Mario Kart 64 (Cartucho Original)')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="livro primeira edicao senhor dos aneis hobbit capa dura">
+                        <img src="senhor.png" alt="Livro Capa Dura">
+                        <h3>Livro: O Senhor dos Anéis (Edição de 1978)</h3>
+                        <p class="description">Capa dura, com sobrecapa. Páginas amareladas pelo tempo, mas íntegro.</p>
+                        <p class="wanted">Busca por: Câmera fotográfica analógica ou LP de rock clássico.</p>
+                        <a href="#" onclick="proposeTrade('Livro: O Senhor dos Anéis (Edição de 1978)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                    
+                    <div class="item-card" data-keywords="funko pop star wars darth vader edicao especial caixa">
+                        <img src="dartvader.png" alt="Funko Pop Darth Vader">
+                        <h3>Funko Pop! Darth Vader #01 (Ed. Especial)</h3>
+                        <p class="description">Na caixa, nunca aberto. Excelente para colecionadores de Star Wars.</p>
+                        <p class="wanted">Busca por: Figurinhas da Copa (qualquer ano) ou revistas antigas de tecnologia.</p>
+                        <a href="#" onclick="proposeTrade('Funko Pop! Darth Vader #01 (Ed. Especial)')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="quadrinhos dc batman cavaleiro das trevas frank miller">
+                        <img src="batan.png" alt="HQ Batman">
+                        <h3>HQ: Cavaleiro das Trevas (Ed. 1986)</h3>
+                        <p class="description">Clássico de Frank Miller. Capa com leve marca de dobra. Item raro.</p>
+                        <p class="wanted">Busca por: Carta Magic the Gathering (Dual Lands) ou Boneco Hot Toys.</p>
+                        <a href="#" onclick="proposeTrade('HQ: Cavaleiro das Trevas (Ed. 1986)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                    
+                    <div class="item-card" data-keywords="moeda comemorativa olimpíadas 2016 1 real bandeira">
+                        <img src="moeda.png" alt="Moeda Comemorativa">
+                        <h3>Moeda 1 Real (Bandeira Olímpica)</h3>
+                        <p class="description">Série das Olimpíadas Rio 2016. Flor de Cunho, sem uso. Item de numismática.</p>
+                        <p class="wanted">Busca por: Selos antigos do Brasil ou Livros de fantasia.</p>
+                        <a href="#" onclick="proposeTrade('Moeda 1 Real (Bandeira Olímpica)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                    
+                    <div class="item-card" data-keywords="cd música rock iron maiden 7th son capa preta">
+                        <img src="iron.png" alt="CD Raro">
+                        <h3>CD Iron Maiden: 7th Son (1ª Impressão)</h3>
+                        <p class="description">Edição original, capa preta. Disco em estado excelente. Item para audiófilos.</p>
+                        <p class="wanted">Busca por: LP de Black Sabbath ou Megadeth.</p>
+                        <a href="#" onclick="proposeTrade('CD Iron Maiden: 7th Son (1ª Impressão)')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="jogo tabuleiro cataan colonos de cataan expansao">
+                        <img src="catan.png" alt="Jogo Catan">
+                        <h3>Catan: Os Colonos de Catan (Base)</h3>
+                        <p class="description">Jogo base, completo, em português. Usado apenas 3 vezes. Caixa em ótimo estado.</p>
+                        <p class="wanted">Busca por: Jogos de PS1 ou N64.</p>
+                        <a href="#" onclick="proposeTrade('Catan: Os Colonos de Catan (Base)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                    
+                    <div class="item-card" data-keywords="boneco figura de acao gi joe cobra commander anos 80">
+                        <img src="boneco.png" alt="Figura de Ação">
+                        <h3>Figura de Ação: Cobra Commander (Anos 80)</h3>
+                        <p class="description">G.I. Joe. Figura solta, sem acessórios. Pintura original preservada.</p>
+                        <p class="wanted">Busca por: Cartas Pokémon raras ou Revistas Heróis da TV.</p>
+                        <a href="#" onclick="proposeTrade('Figura de Ação: Cobra Commander (Anos 80)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="postar-tesouro">
+                <h2><span class="quill"></span> Postar Tesouro: Registrar seu Item para Troca</h2>
+                <p>Preencha os dados abaixo para publicar seu item e o que você está buscando (o objetivo).</p>
+
+                <form class="form-troca" action="#" method="POST" enctype="multipart/form-data">
+                    
+                    <div class="form-group">
+                        <label for="nome-item">Nome do Item / Título da Oferta:</label>
+                        <input type="text" id="nome-item" name="nome_item" placeholder="Ex: Carta Pokémon Mewtwo Rara" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="imagem-item">Imagem do Item (O Mapa):</label>
+                        <input type="file" id="imagem-item" name="imagem_item" accept="image/*" required>
+                        <small style="color: #aaa;">Máximo de uma imagem por anúncio no momento.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descricao-item">Descrição do Produto (A História do Tesouro):</label>
+                        <textarea id="descricao-item" name="descricao_item" rows="5" placeholder="Detalhe a condição, coleção, raridade e quaisquer detalhes importantes do seu item." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="objeto-troca">O que você busca em troca (O Objetivo da Jornada):</label>
+                        <textarea id="objeto-troca" name="objeto_troca" rows="3" placeholder="Seja específico. Ex: 'Revistas de quadrinhos do Homem-Aranha dos anos 90' ou 'Jogos de N64'." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">Publicar Tesouro no Mapa</button>
+                    
+                    <p style="margin-top: 20px; font-size: 0.8em; color: var(--cor-secundaria);">
+                        *Atenção: Este é apenas um formulário de demonstração.
+                    </p>
+
+                </form>
+            </section>
+            
+            <section id="proposta-para-outro">
+                <h2><span class="treasure"></span> Fazer Proposta de Troca para: <span id="item-alvo-proposta" style="color: var(--cor-primaria);">[Nome do Item Alvo]</span></h2>
+                <p>Use esta tela para enviar sua oferta ao aventureiro que possui o tesouro acima. O que você oferece em troca?</p>
+
+                <form class="form-troca" onsubmit="event.preventDefault(); alert('Proposta enviada com sucesso! O outro aventureiro será notificado.'); showScreen('trocas-recentes');">
+                    
+                    <div class="form-group">
+                        <label for="item-oferecido">Seu Item de Troca:</label>
+                        <input type="text" id="item-oferecido" name="item_oferecido" placeholder="Ex: Meu Álbum da Copa 94 Completo" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mensagem-proposta">Mensagem ao Aventureiro:</label>
+                        <textarea id="mensagem-proposta" name="mensagem_proposta" rows="4" placeholder="Detalhe o estado do seu item e por que esta troca seria vantajosa!" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">Enviar Proposta de Acordo</button>
+                    <a href="#" onclick="showScreen('trocas-recentes')" class="btn-secundario" style="margin-left: 10px;">Voltar ao Mapa</a>
+                </form>
+            </section>
+
+
+            <section id="minhas-propostas">
+                <h2><span class="bag"></span> Minhas Propostas Recebidas & Tesouros Postados</h2>
+                <p>Aqui você gerencia seus anúncios e as ofertas de outros aventureiros.</p>
+                
+                <div class="panel-info">
+                    <div>
+                        <h3>2</h3>
+                        <p>Propostas Novas</p>
+                    </div>
+                    <div>
+                        <h3>7</h3>
+                        <p>Tesouros Ativos</p>
+                    </div>
+                    <div>
+                        <h3>5</h3>
+                        <p>Acordos Fechados</p>
+                    </div>
+                </div>
+                
+                <p style="text-align: center; color: var(--cor-primaria);">
+                    <a href="#" onclick="showScreen('postar-tesouro')" class="btn-troca">Adicionar Novo Tesouro</a>
+                </p>
+                
+                <h3>Propostas Pendentes (Novas Ofertas de Troca)</h3>
+                
+                <div class="proposal-card">
+                    <h4>Oferta para: **Carta Charizard Holográfica**</h4>
+                    <p>De: Aventureiro(a) LucasM.</p>
+                    <p><strong>Item Proposto:</strong> Coleção completa de Gibis do Homem-Aranha (Anos 80).</p>
+                    <p style="font-style: italic;">"O Charizard é meu sonho! Meus gibis estão em perfeito estado, uma troca justa!"</p>
+                    <button class="btn-submit" style="margin-right: 10px;">Aceitar Proposta</button>
+                    <button class="btn-secundario">Rejeitar/Negociar</button>
+                </div>
+                
+                <div class="proposal-card">
+                    <h4>Oferta para: **Revista Super Interessante (Ed. 1)**</h4>
+                    <p>De: Aventureiro(a) Maria_C.</p>
+                    <p><strong>Item Proposto:</strong> Jogo de Tabuleiro War (Edição 1995).</p>
+                    <p style="font-style: italic;">"Posso incluir R$ 20,00 de ouro extra para cobrir o frete."</p>
+                    <button class="btn-submit" style="margin-right: 10px;">Aceitar Proposta</button>
+                    <button class="btn-secundario">Rejeitar/Negociar</button>
+                </div>
+
+                <h3>Meus Tesouros Ativos</h3>
+                <p>Gerencie os itens que você postou no mapa.</p>
+                
+                <div class="grid-trocas" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    <div class="item-card" style="text-align: left; padding: 15px;">
+                        <h4>Charizard Holográfica</h4>
+                        <p style="font-size: 0.8em; margin: 5px 0;">Status: Ativo | Propostas: 2</p>
+                        <button class="btn-secundario">Ver Propostas</button>
+                        <button class="btn-submit" style="background-color: #8B0000; margin-top: 0;">Remover</button>
+                    </div>
+                    <div class="item-card" style="text-align: left; padding: 15px;">
+                        <h4>Revista Super Interessante (Ed. 1)</h4>
+                        <p style="font-size: 0.8em; margin: 5px 0;">Status: Ativo | Propostas: 1</p>
+                        <button class="btn-secundario">Ver Propostas</button>
+                        <button class="btn-submit" style="background-color: #8B0000; margin-top: 0;">Remover</button>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="como-trocar">
+                <h2><span class="scroll"></span> O Pergaminho da Troca (Como Funciona)</h2>
+                <p>Siga estes passos para negociar seu tesouro:</p>
+                <ol>
+                    <li><strong style="color: var(--cor-primaria);">Descubra o Tesouro:</strong> Navegue pelos itens disponíveis em nosso mapa.</li>
+                    <li><strong style="color: var(--cor-primaria);">Lance a Proposta:</strong> Envie uma mensagem ao colecionador com o item que você oferece.</li>
+                    <li><strong style="color: var(--cor-primaria);">Feche o Acordo:</strong> Após a negociação, finalize a troca e envie o item.</li>
+                </ol>
+            </section>
+
+        </main>
+    </div> <footer class="footer" id="main-footer">
+        <p>A Toca do Tesouro © 2025 | Um Acordo de Honra entre Colecionadores.</p>
+        <p>Criado por: Aventureiro Digital</p>
+    </footer>
+
+    <script>
+        // Função Principal para Mudar de Tela
+        function showScreen(screenId) {
+            // 1. Oculta todas as seções
+            document.querySelectorAll('.main > section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // 2. Mostra a seção desejada
+            let activeScreen = document.getElementById(screenId);
+            if (activeScreen) {
+                activeScreen.classList.add('active');
+            }
+            
+            // 3. Controla a visibilidade da Navegação, Pesquisa e Rodapé
+            const nav = document.getElementById('main-nav');
+            const searchBar = document.getElementById('search-bar');
+            const footer = document.getElementById('main-footer');
+            
+            const isLogged = (screenId !== 'acesso-aventureiro' && screenId !== 'registro-aventureiro');
+
+            if (isLogged) {
+                nav.style.display = 'block';
+                searchBar.style.display = 'block';
+                footer.style.display = 'flex';
+                // Define o título da página baseado na tela
+                if (screenId === 'trocas-recentes') document.title = "A Toca do Tesouro — Tesouros Recentes";
+                else if (screenId === 'minhas-propostas') document.title = "A Toca do Tesouro — Minhas Propostas";
+                else if (screenId === 'postar-tesouro') document.title = "A Toca do Tesouro — Postar Tesouro";
+                else if (screenId === 'proposta-para-outro') document.title = "A Toca do Tesouro — Fazer Proposta";
+
+            } else {
+                nav.style.display = 'none';
+                searchBar.style.display = 'none';
+                footer.style.display = 'none';
+                document.title = "A Toca do Tesouro — Acesso Secreto";
+            }
+            
+            window.scrollTo(0, 0);
+        }
+
+        // Função para iniciar uma Proposta de Troca para um item específico
+        function proposeTrade(itemName) {
+            // 1. Define o nome do item que será proposto no formulário
+            document.getElementById('item-alvo-proposta').textContent = itemName;
+            // 2. Muda a tela para o formulário de proposta
+            showScreen('proposta-para-outro');
+        }
+        
+        // Função de Pesquisa (MANTIDA)
+        function filterItems() {
+            let input = document.getElementById('search-input');
+            let filter = input.value.toLowerCase();
+            let grid = document.getElementById('items-grid');
+            let items = grid.getElementsByClassName('item-card');
+
+            for (let i = 0; i < items.length; i++) {
+                let item = items[i];
+                let keywords = item.getAttribute('data-keywords'); 
+                
+                if (keywords && keywords.includes(filter)) {
+                    item.style.display = "block"; 
+                    item.style.opacity = "1";
+                } else {
+                    item.style.display = "none";
+                }
+            }
+        }
+    </script>
+</body>
+</html>">
+                LOGO AQUI
+            </div>
+
+            <div class="titulo-container">
+                <h1>A Toca do Tesouro</h1>
+                <p>🗺️ O Mapa Secreto das Trocas Colecionáveis 📜</p>
+            </div>
+            
+            <div class="logomarca-espaco" style="border: none;">
+                <span style="font-size: 3em; line-height: 0.5; color: var(--cor-primaria);">⚓</span>
+            </div>
+        </header>
+
+        <nav id="main-nav">
+            <a href="#" onclick="showScreen('trocas-recentes')" class="compass">Tesouros Recentes</a>
+            <a href="#" onclick="showScreen('postar-tesouro')" class="quill">Postar Meu Tesouro</a>
+            <a href="#" onclick="showScreen('minhas-propostas')" class="bag">Minhas Propostas</a>
+            <a href="#" onclick="showScreen('acesso-aventureiro')" class="key">Sair</a>
+        </nav>
+
+        <main class="main">
+            
+            <section id="acesso-aventureiro" class="active">
+                <h2><span class="key"></span> Acesso do Aventureiro (Login ou Registro)</h2>
+                <p style="text-align: center;">Entre com suas credenciais para desbloquear o Mapa Secreto da Toca do Tesouro!</p>
+
+                <form class="form-troca" onsubmit="event.preventDefault(); showScreen('trocas-recentes');"> <h3>Mapa de Acesso Rápido</h3>
+                    <div class="form-group">
+                        <label for="email-login">Email / Nome de Aventureiro:</label>
+                        <input type="email" id="email-login" name="email_login" placeholder="seu-email@tesouro.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="senha-login">Senha Secreta:</label>
+                        <input type="password" id="senha-login" name="senha_login" placeholder="********" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">Entrar na Toca e Ver o Mapa</button>
+                    <a href="#" onclick="showScreen('registro-aventureiro')" class="btn-secundario" style="margin-left: 10px;">Registrar Novo Aventureiro</a>
+                </form>
+            </section>
+            
+            <section id="registro-aventureiro">
+                <h2><span class="key"></span> Registrar Novo Aventureiro</h2>
+                <p style="text-align: center;">Preencha o pergaminho para criar sua identidade de explorador.</p>
+
+                <form class="form-troca" onsubmit="event.preventDefault(); showScreen('trocas-recentes');">
+                    <div class="form-group">
+                        <label for="nome-registro">Nome de Aventureiro:</label>
+                        <input type="text" id="nome-registro" name="nome_registro" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email-registro">Email (Seu Código Secreto):</label>
+                        <input type="email" id="email-registro" name="email_registro" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="senha-registro">Criar Senha Secreta:</label>
+                        <input type="password" id="senha-registro" name="senha_registro" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Criar Conta e Explorar</button>
+                    <a href="#" onclick="showScreen('acesso-aventureiro')" class="btn-secundario" style="margin-left: 10px;">Já sou Aventureiro</a>
+                </form>
+            </section>
+
+            <div class="search-container" id="search-bar">
+                <input type="text" id="search-input" onkeyup="filterItems()" placeholder="Procure Tesouros no Mapa (Ex: Pokémon, Revista 94, Star Wars...)">
+            </div>
+
+            <section id="trocas-recentes">
+                <h2><span class="compass"></span> Encontros de Aventureiros (Tesouros Recentes)</h2>
+                <p>Os últimos itens descobertos e postados para troca pelos nossos exploradores.</p>
+
+                <div class="grid-trocas" id="items-grid">
+                    <div class="item-card" data-keywords="carta pokemon charizard holografica base set 1999 card raro">
+                        <img src="https://via.placeholder.com/280x180/FFD700/000000?text=CHARIZARD+HOLOGRÁFICO" alt="Carta Charizard Holográfica">
+                        <h3>Carta Charizard Holográfica</h3>
+                        <p class="description">Coleção: Base Set (1999). Carta em excelente estado (Near Mint).</p>
+                        <p class="wanted">Busca por: Revista em Quadrinhos Antiga (DC/Marvel).</p>
+                        <a href="#" onclick="proposeTrade('Charizard Holográfica')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="revista super interessante edicao 1 1987 antiga ciencia">
+                        <img src="https://via.placeholder.com/280x180/B8860B/FFFFFF?text=REVISTA+SUPER+INTERESSANTE" alt="Revista Antiga">
+                        <h3>Revista 'Super Interessante' (Ed. 1)</h3>
+                        <p class="description">Coleção: 1987. A primeira edição, ótimo estado de conservação. Item de acervo.</p>
+                        <p class="wanted">Busca por: Jogo de Tabuleiro Clássico ou Pôster de Filme.</p>
+                        <a href="#" onclick="proposeTrade('Revista Super Interessante (Ed. 1)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                    
+                    <div class="item-card" data-keywords="album figurinhas copa 94 panini incompleto futebol brasil">
+                        <img src="https://via.placeholder.com/280x180/111111/FFD700?text=ÁLBUM+COPA+94" alt="Álbum de Figurinhas">
+                        <h3>Álbum Copa 94 (Incompleto)</h3>
+                        <p class="description">Coleção: Panini. Faltam 12 figurinhas para completar. Ótimo para colecionadores.</p>
+                        <p class="wanted">Busca por: Qualquer item da linha Star Wars ou moedas antigas.</p>
+                        <a href="#" onclick="proposeTrade('Álbum Copa 94 (Incompleto)')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="cartas pokemon pikachu primeira edicao foil rara amarela">
+                        <img src="https://via.placeholder.com/280x180/DAA520/111111?text=PIKACHU+1ª+EDIÇÃO" alt="Carta Pikachu Rara">
+                        <h3>Pikachu 1ª Edição Foil</h3>
+                        <p class="description">Carta rara do Pikachu. Estado NM. Ideal para fechar sua coleção base.</p>
+                        <p class="wanted">Busca por: Moedas antigas, selos ou Mangás (Death Note).</p>
+                        <a href="#" onclick="proposeTrade('Pikachu 1ª Edição Foil')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="quadrinhos marvel homem aranha teia de aranha anos 80">
+                        <img src="https://via.placeholder.com/280x180/CC0000/FFFFFF?text=HOMEM-ARANHA+Nº1" alt="Quadrinho Homem-Aranha">
+                        <h3>Quadrinho Homem-Aranha (Nº 1)</h3>
+                        <p class="description">Série Teia de Aranha, edição de 1989. Capa com leve desgaste de tempo.</p>
+                        <p class="wanted">Busca por: Cartas Magic the Gathering ou bonecos de ação G.I. Joe.</p>
+                        <a href="#" onclick="proposeTrade('Quadrinho Homem-Aranha (Nº 1)')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="jogo nintendo 64 n64 mario kart cartucho retro">
+                        <img src="https://via.placeholder.com/280x180/003366/FFFFFF?text=MARIO+KART+64" alt="Jogo Mario Kart 64">
+                        <h3>Mario Kart 64 (Cartucho Original)</h3>
+                        <p class="description">Cartucho em perfeito estado, funcionando. Sem caixa ou manual.</p>
+                        <p class="wanted">Busca por: Jogos de Super Nintendo (SNES) ou Livros de Tolkien.</p>
+                        <a href="#" onclick="proposeTrade('Mario Kart 64 (Cartucho Original)')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="livro primeira edicao senhor dos aneis hobbit capa dura">
+                        <img src="https://via.placeholder.com/280x180/333333/F0E68C?text=SENHOR+DOS+ANÉIS" alt="Livro Capa Dura">
+                        <h3>Livro: O Senhor dos Anéis (Edição de 1978)</h3>
+                        <p class="description">Capa dura, com sobrecapa. Páginas amareladas pelo tempo, mas íntegro.</p>
+                        <p class="wanted">Busca por: Câmera fotográfica analógica ou LP de rock clássico.</p>
+                        <a href="#" onclick="proposeTrade('Livro: O Senhor dos Anéis (Edição de 1978)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                    
+                    <div class="item-card" data-keywords="funko pop star wars darth vader edicao especial caixa">
+                        <img src="https://via.placeholder.com/280x180/555555/999999?text=FUNKO+DARTH+VADER" alt="Funko Pop Darth Vader">
+                        <h3>Funko Pop! Darth Vader #01 (Ed. Especial)</h3>
+                        <p class="description">Na caixa, nunca aberto. Excelente para colecionadores de Star Wars.</p>
+                        <p class="wanted">Busca por: Figurinhas da Copa (qualquer ano) ou revistas antigas de tecnologia.</p>
+                        <a href="#" onclick="proposeTrade('Funko Pop! Darth Vader #01 (Ed. Especial)')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="quadrinhos dc batman cavaleiro das trevas frank miller">
+                        <img src="https://via.placeholder.com/280x180/00008B/FFFFFF?text=BATMAN+CAVALEIRO" alt="HQ Batman">
+                        <h3>HQ: Cavaleiro das Trevas (Ed. 1986)</h3>
+                        <p class="description">Clássico de Frank Miller. Capa com leve marca de dobra. Item raro.</p>
+                        <p class="wanted">Busca por: Carta Magic the Gathering (Dual Lands) ou Boneco Hot Toys.</p>
+                        <a href="#" onclick="proposeTrade('HQ: Cavaleiro das Trevas (Ed. 1986)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                    
+                    <div class="item-card" data-keywords="moeda comemorativa olimpíadas 2016 1 real bandeira">
+                        <img src="https://via.placeholder.com/280x180/006400/FFFFFF?text=MOEDA+OLIMPÍADAS" alt="Moeda Comemorativa">
+                        <h3>Moeda 1 Real (Bandeira Olímpica)</h3>
+                        <p class="description">Série das Olimpíadas Rio 2016. Flor de Cunho, sem uso. Item de numismática.</p>
+                        <p class="wanted">Busca por: Selos antigos do Brasil ou Livros de fantasia.</p>
+                        <a href="#" onclick="proposeTrade('Moeda 1 Real (Bandeira Olímpica)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                    
+                    <div class="item-card" data-keywords="cd música rock iron maiden 7th son capa preta">
+                        <img src="https://via.placeholder.com/280x180/A52A2A/FFFFFF?text=CD+IRON+MAIDEN" alt="CD Raro">
+                        <h3>CD Iron Maiden: 7th Son (1ª Impressão)</h3>
+                        <p class="description">Edição original, capa preta. Disco em estado excelente. Item para audiófilos.</p>
+                        <p class="wanted">Busca por: LP de Black Sabbath ou Megadeth.</p>
+                        <a href="#" onclick="proposeTrade('CD Iron Maiden: 7th Son (1ª Impressão)')" class="btn-troca">Propor Troca</a>
+                    </div>
+
+                    <div class="item-card" data-keywords="jogo tabuleiro cataan colonos de cataan expansao">
+                        <img src="https://via.placeholder.com/280x180/800080/FFFFFF?text=CATAN+JOGO" alt="Jogo Catan">
+                        <h3>Catan: Os Colonos de Catan (Base)</h3>
+                        <p class="description">Jogo base, completo, em português. Usado apenas 3 vezes. Caixa em ótimo estado.</p>
+                        <p class="wanted">Busca por: Jogos de PS1 ou N64.</p>
+                        <a href="#" onclick="proposeTrade('Catan: Os Colonos de Catan (Base)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                    
+                    <div class="item-card" data-keywords="boneco figura de acao gi joe cobra commander anos 80">
+                        <img src="https://via.placeholder.com/280x180/555555/000000?text=COBRA+COMMANDER" alt="Figura de Ação">
+                        <h3>Figura de Ação: Cobra Commander (Anos 80)</h3>
+                        <p class="description">G.I. Joe. Figura solta, sem acessórios. Pintura original preservada.</p>
+                        <p class="wanted">Busca por: Cartas Pokémon raras ou Revistas Heróis da TV.</p>
+                        <a href="#" onclick="proposeTrade('Figura de Ação: Cobra Commander (Anos 80)')" class="btn-troca">Propor Troca</a>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="postar-tesouro">
+                <h2><span class="quill"></span> Postar Tesouro: Registrar seu Item para Troca</h2>
+                <p>Preencha os dados abaixo para publicar seu item e o que você está buscando (o objetivo).</p>
+
+                <form class="form-troca" action="#" method="POST" enctype="multipart/form-data">
+                    
+                    <div class="form-group">
+                        <label for="nome-item">Nome do Item / Título da Oferta:</label>
+                        <input type="text" id="nome-item" name="nome_item" placeholder="Ex: Carta Pokémon Mewtwo Rara" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="imagem-item">Imagem do Item (O Mapa):</label>
+                        <input type="file" id="imagem-item" name="imagem_item" accept="image/*" required>
+                        <small style="color: #aaa;">Máximo de uma imagem por anúncio no momento.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descricao-item">Descrição do Produto (A História do Tesouro):</label>
+                        <textarea id="descricao-item" name="descricao_item" rows="5" placeholder="Detalhe a condição, coleção, raridade e quaisquer detalhes importantes do seu item." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="objeto-troca">O que você busca em troca (O Objetivo da Jornada):</label>
+                        <textarea id="objeto-troca" name="objeto_troca" rows="3" placeholder="Seja específico. Ex: 'Revistas de quadrinhos do Homem-Aranha dos anos 90' ou 'Jogos de N64'." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">Publicar Tesouro no Mapa</button>
+                    
+                    <p style="margin-top: 20px; font-size: 0.8em; color: var(--cor-secundaria);">
+                        *Atenção: Este é apenas um formulário de demonstração.
+                    </p>
+
+                </form>
+            </section>
+            
+            <section id="proposta-para-outro">
+                <h2><span class="treasure"></span> Fazer Proposta de Troca para: <span id="item-alvo-proposta" style="color: var(--cor-primaria);">[Nome do Item Alvo]</span></h2>
+                <p>Use esta tela para enviar sua oferta ao aventureiro que possui o tesouro acima. O que você oferece em troca?</p>
+
+                <form class="form-troca" onsubmit="event.preventDefault(); alert('Proposta enviada com sucesso! O outro aventureiro será notificado.'); showScreen('trocas-recentes');">
+                    
+                    <div class="form-group">
+                        <label for="item-oferecido">Seu Item de Troca:</label>
+                        <input type="text" id="item-oferecido" name="item_oferecido" placeholder="Ex: Meu Álbum da Copa 94 Completo" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mensagem-proposta">Mensagem ao Aventureiro:</label>
+                        <textarea id="mensagem-proposta" name="mensagem_proposta" rows="4" placeholder="Detalhe o estado do seu item e por que esta troca seria vantajosa!" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">Enviar Proposta de Acordo</button>
+                    <a href="#" onclick="showScreen('trocas-recentes')" class="btn-secundario" style="margin-left: 10px;">Voltar ao Mapa</a>
+                </form>
+            </section>
+
+
+            <section id="minhas-propostas">
+                <h2><span class="bag"></span> Minhas Propostas Recebidas & Tesouros Postados</h2>
+                <p>Aqui você gerencia seus anúncios e as ofertas de outros aventureiros.</p>
+                
+                <div class="panel-info">
+                    <div>
+                        <h3>2</h3>
+                        <p>Propostas Novas</p>
+                    </div>
+                    <div>
+                        <h3>7</h3>
+                        <p>Tesouros Ativos</p>
+                    </div>
+                    <div>
+                        <h3>5</h3>
+                        <p>Acordos Fechados</p>
+                    </div>
+                </div>
+                
+                <p style="text-align: center; color: var(--cor-primaria);">
+                    <a href="#" onclick="showScreen('postar-tesouro')" class="btn-troca">Adicionar Novo Tesouro</a>
+                </p>
+                
+                <h3>Propostas Pendentes (Novas Ofertas de Troca)</h3>
+                
+                <div class="proposal-card">
+                    <h4>Oferta para: **Carta Charizard Holográfica**</h4>
+                    <p>De: Aventureiro(a) LucasM.</p>
+                    <p><strong>Item Proposto:</strong> Coleção completa de Gibis do Homem-Aranha (Anos 80).</p>
+                    <p style="font-style: italic;">"O Charizard é meu sonho! Meus gibis estão em perfeito estado, uma troca justa!"</p>
+                    <button class="btn-submit" style="margin-right: 10px;">Aceitar Proposta</button>
+                    <button class="btn-secundario">Rejeitar/Negociar</button>
+                </div>
+                
+                <div class="proposal-card">
+                    <h4>Oferta para: **Revista Super Interessante (Ed. 1)**</h4>
+                    <p>De: Aventureiro(a) Maria_C.</p>
+                    <p><strong>Item Proposto:</strong> Jogo de Tabuleiro War (Edição 1995).</p>
+                    <p style="font-style: italic;">"Posso incluir R$ 20,00 de ouro extra para cobrir o frete."</p>
+                    <button class="btn-submit" style="margin-right: 10px;">Aceitar Proposta</button>
+                    <button class="btn-secundario">Rejeitar/Negociar</button>
+                </div>
+
+                <h3>Meus Tesouros Ativos</h3>
+                <p>Gerencie os itens que você postou no mapa.</p>
+                
+                <div class="grid-trocas" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    <div class="item-card" style="text-align: left; padding: 15px;">
+                        <h4>Charizard Holográfica</h4>
+                        <p style="font-size: 0.8em; margin: 5px 0;">Status: Ativo | Propostas: 2</p>
+                        <button class="btn-secundario">Ver Propostas</button>
+                        <button class="btn-submit" style="background-color: #8B0000; margin-top: 0;">Remover</button>
+                    </div>
+                    <div class="item-card" style="text-align: left; padding: 15px;">
+                        <h4>Revista Super Interessante (Ed. 1)</h4>
+                        <p style="font-size: 0.8em; margin: 5px 0;">Status: Ativo | Propostas: 1</p>
+                        <button class="btn-secundario">Ver Propostas</button>
+                        <button class="btn-submit" style="background-color: #8B0000; margin-top: 0;">Remover</button>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="como-trocar">
+                <h2><span class="scroll"></span> O Pergaminho da Troca (Como Funciona)</h2>
+                <p>Siga estes passos para negociar seu tesouro:</p>
+                <ol>
+                    <li><strong style="color: var(--cor-primaria);">Descubra o Tesouro:</strong> Navegue pelos itens disponíveis em nosso mapa.</li>
+                    <li><strong style="color: var(--cor-primaria);">Lance a Proposta:</strong> Envie uma mensagem ao colecionador com o item que você oferece.</li>
+                    <li><strong style="color: var(--cor-primaria);">Feche o Acordo:</strong> Após a negociação, finalize a troca e envie o item.</li>
+                </ol>
+            </section>
+
+        </main>
+    </div> <footer class="footer" id="main-footer">
+        <p>A Toca do Tesouro © 2025 | Um Acordo de Honra entre Colecionadores.</p>
+        <p>Criado por: Aventureiro Digital</p>
+    </footer>
+
+    <script>
+        // Função Principal para Mudar de Tela
+        function showScreen(screenId) {
+            // 1. Oculta todas as seções
+            document.querySelectorAll('.main > section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // 2. Mostra a seção desejada
+            let activeScreen = document.getElementById(screenId);
+            if (activeScreen) {
+                activeScreen.classList.add('active');
+            }
+            
+            // 3. Controla a visibilidade da Navegação, Pesquisa e Rodapé
+            const nav = document.getElementById('main-nav');
+            const searchBar = document.getElementById('search-bar');
+            const footer = document.getElementById('main-footer');
+            
+            const isLogged = (screenId !== 'acesso-aventureiro' && screenId !== 'registro-aventureiro');
+
+            if (isLogged) {
+                nav.style.display = 'block';
+                searchBar.style.display = 'block';
+                footer.style.display = 'flex';
+                // Define o título da página baseado na tela
+                if (screenId === 'trocas-recentes') document.title = "A Toca do Tesouro — Tesouros Recentes";
+                else if (screenId === 'minhas-propostas') document.title = "A Toca do Tesouro — Minhas Propostas";
+                else if (screenId === 'postar-tesouro') document.title = "A Toca do Tesouro — Postar Tesouro";
+                else if (screenId === 'proposta-para-outro') document.title = "A Toca do Tesouro — Fazer Proposta";
+
+            } else {
+                nav.style.display = 'none';
+                searchBar.style.display = 'none';
+                footer.style.display = 'none';
+                document.title = "A Toca do Tesouro — Acesso Secreto";
+            }
+            
+            window.scrollTo(0, 0);
+        }
+
+        // Função para iniciar uma Proposta de Troca para um item específico
+        function proposeTrade(itemName) {
+            // 1. Define o nome do item que será proposto no formulário
+            document.getElementById('item-alvo-proposta').textContent = itemName;
+            // 2. Muda a tela para o formulário de proposta
+            showScreen('proposta-para-outro');
+        }
+        
+        // Função de Pesquisa (MANTIDA)
+        function filterItems() {
+            let input = document.getElementById('search-input');
+            let filter = input.value.toLowerCase();
+            let grid = document.getElementById('items-grid');
+            let items = grid.getElementsByClassName('item-card');
+
+            for (let i = 0; i < items.length; i++) {
+                let item = items[i];
+                let keywords = item.getAttribute('data-keywords'); 
+                
+                if (keywords && keywords.includes(filter)) {
+                    item.style.display = "block"; 
+                    item.style.opacity = "1";
+                } else {
+                    item.style.display = "none";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
